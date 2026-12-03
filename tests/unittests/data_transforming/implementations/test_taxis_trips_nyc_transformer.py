@@ -160,3 +160,44 @@ def test_bk_column(df):
     assert not errors 
     assert final_df['data_hora_partida'].dtype == 'str'
     assert final_df['data_hora_termino'].dtype == 'str'
+def test_key_error(df, caplog): 
+    rules = { 
+            'bk_columns': { 
+                'data_hora_partida': { 
+                    'required_column': 'pickup_datetime_fake'
+                } , 
+                'data_hora_termino': { 
+                    'required_column': 'dropoff_datetime_fake'
+                }
+            }
+        }
+    transforming = TaxisTripsTransformer(validate_schema, rules)
+    with caplog.at_level(logging.WARNING): 
+
+        final_df, errors = transforming.create_bk_datetime_column(df) 
+    assert errors == {'data_hora_partida': {'error': "'pickup_datetime_fake'"}, 'data_hora_termino': {'error': "'dropoff_datetime_fake'"}}
+    assert 'não existe' in caplog.text
+def test_atributte_error(df, caplog): 
+    rules = { 
+            'bk_columns': { 
+                'data_hora_partida': { 
+                    'required_column': 'pickup_datetime'
+                } , 
+                'data_hora_termino': { 
+                    'required_column': 'dropoff_datetime'
+                }
+            }
+        }
+    transforming = TaxisTripsTransformer(validate_schema, rules)
+    df['pickup_datetime'] = df['pickup_datetime'].astype(str)
+    with caplog.at_level(logging.WARNING):
+        final_df, errors = transforming.create_bk_datetime_column(df)
+    assert errors == {'data_hora_partida': {'error': 'Can only use .dt accessor with datetimelike values'}}
+    assert 'tipo data' in caplog.text
+def test_no_rule(df): 
+    rules = { 
+                
+            }
+    transforming = TaxisTripsTransformer(validate_schema, rules)
+    with pytest.raises(TaxisTripsErrors):
+        transforming.create_bk_datetime_column(df)
