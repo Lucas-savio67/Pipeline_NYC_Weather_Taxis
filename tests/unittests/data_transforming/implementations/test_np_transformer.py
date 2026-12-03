@@ -126,3 +126,23 @@ def test_no_critical_error_datetime_column(caplog):
     assert errors == {'fake_column': {'error': "'fake_column'"}}
     pd.testing.assert_frame_equal(transformed_data, pd.DataFrame(fake_data))
     assert 'Parece que a coluna fake_column' in caplog.text
+@pytest.fixture 
+def df(): 
+    df = pd.DataFrame(
+        {'datetime': pd.Series(['2026-01-01-00' , '2026-01-01-01' , '2026-01-01-02'], dtype='datetime64[ns]')}
+    )
+    return df 
+def test_datetime_pk(df): 
+    rules = { 
+        'new_column': { 
+            'data_hora_pk': { 
+                'required_column': 'datetime'
+            }
+        }
+    }
+    transforming = NasaPowerTransformation(rules)
+    final_df, errors = transforming.create_datetime_pk(df)
+    assert 'data_hora_pk' in final_df.columns 
+    assert not errors 
+    assert final_df['data_hora_pk'].dtype == 'str'
+    assert final_df['data_hora_pk'].duplicated().sum() == 0
