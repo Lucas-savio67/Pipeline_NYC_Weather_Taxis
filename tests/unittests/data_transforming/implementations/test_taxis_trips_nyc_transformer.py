@@ -105,7 +105,7 @@ def test_success_columns_creating():
     })
     
     transforming = TaxisTripsTransformer(validate_schema , fake_rules)
-    df, errors = transforming.create_new_columns(fake_data, fake_rules)
+    df, errors = transforming.create_new_columns(fake_data)
     pd.testing.assert_frame_equal(df,expected_df)
     assert errors == {}
 def test_no_column_rule(): 
@@ -119,7 +119,7 @@ def test_no_column_rule():
         
     transforming = TaxisTripsTransformer(validate_schema , fake_rules)
     with pytest.raises(TaxisTripsErrors):
-        transforming.create_new_columns(fake_data, fake_rules)
+        transforming.create_new_columns(fake_data)
 def test_no_column_info(caplog): 
     fake_rules = { 
                 'new_columns': { 
@@ -133,5 +133,30 @@ def test_no_column_info(caplog):
             
     transforming = TaxisTripsTransformer(validate_schema , fake_rules)
     with caplog.at_level(logging.WARNING):
-        df, errors = transforming.create_new_columns(fake_data, fake_rules)
+        df, errors = transforming.create_new_columns(fake_data)
     assert errors == {'VendorName': {'error': 'no_info'}}
+@pytest.fixture 
+def df(): 
+    df = pd.DataFrame({
+        'pickup_datetime': pd.Series(['2026-01-01 22:10:00', '2026-01-01 23:16:00' , '2026-01-01 22:15:00'], dtype='datetime64[us]') , 
+        'dropoff_datetime': pd.Series(['2026-01-01 23:10:00', '2026-01-01 23:20:00' , '2026-01-01 22:25:00'], dtype='datetime64[us]')
+    })
+    return df 
+def test_bk_column(df): 
+    rules = { 
+        'bk_columns': { 
+            'data_hora_partida': { 
+                'required_column': 'pickup_datetime'
+            } , 
+            'data_hora_termino': { 
+                'required_column': 'dropoff_datetime'
+            }
+        }
+    }
+    transforming = TaxisTripsTransformer(validate_schema, rules)
+    final_df, errors = transforming.create_bk_datetime_column(df)
+    assert 'data_hora_partida' in final_df.columns 
+    assert 'data_hora_termino' in final_df.columns
+    assert not errors 
+    assert final_df['data_hora_partida'].dtype == 'str'
+    assert final_df['data_hora_termino'].dtype == 'str'
