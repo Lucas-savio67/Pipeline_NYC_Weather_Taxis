@@ -146,3 +146,37 @@ def test_datetime_pk(df):
     assert not errors 
     assert final_df['data_hora_pk'].dtype == 'str'
     assert final_df['data_hora_pk'].duplicated().sum() == 0
+def test_key_error(df, caplog): 
+    rules = { 
+            'new_column': { 
+                'data_hora_pk': { 
+                    'required_column': 'datetime_fake'
+                }
+            }
+        }
+    transforming = NasaPowerTransformation(rules)
+    with caplog.at_level(logging.WARNING):
+        final_df, errors = transforming.create_datetime_pk(df)
+    assert errors == {'data_hora_pk': {'error': "'datetime_fake'"}}
+    assert 'não está' in caplog.text 
+def test_atributte_error(df, caplog): 
+    rules = { 
+                'new_column': { 
+                    'data_hora_pk': { 
+                        'required_column': 'datetime'
+                    }
+                }
+            }
+    transforming = NasaPowerTransformation(rules)
+    df['datetime'] = df['datetime'].astype(str)
+    with caplog.at_level(logging.WARNING):
+            final_df, errors = transforming.create_datetime_pk(df)
+    assert errors == {'data_hora_pk': {'error': 'Can only use .dt accessor with datetimelike values'}}
+    assert 'tipo data' in caplog.text
+def test_no_rule(df): 
+    rules = { 
+                    
+                }
+    transforming = NasaPowerTransformation(rules)
+    with pytest.raises(NasaPowerErrors): 
+        transforming.create_datetime_pk(df)

@@ -89,6 +89,9 @@ class NasaPowerTransformation(TransformingInterface[dict]):
                 except KeyError as e: 
                     logger.warning(f"Erro, a coluna {required_column} não está no DataFrame!  ")
                     errors[nome] = {'error': str(e)}
+                except AttributeError as e: 
+                    logger.warning(f"Erro, a coluna {required_column} não é do tipo data! ")
+                    errors[nome] = {'error': str(e)}
         logger.info("Finalizando o fluxo de criação da PK de NasaPower...")
         return df,errors
 
