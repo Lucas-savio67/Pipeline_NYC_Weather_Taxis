@@ -43,13 +43,13 @@ class DfModeling(ModelingInterface):
                 errors[nome_dim] = {'error': 'no_essential_columns'}
             else:
                 try:
-                    validator = self.validator(df[columns].drop_duplicates().dropna(), validation, nome_dim )
+                    validator = self.validator(df[columns].drop_duplicates().dropna().reset_index(drop=True), validation, nome_dim )
                     if validator is True: 
-                        created_dimensions[nome_dim] = df[columns].drop_duplicates().dropna()
+                        created_dimensions[nome_dim] = df[columns].drop_duplicates().dropna().reset_index(drop=True)
                         logger.info(f'A dimensão {nome_dim} foi criada com sucesso! ')
                     else: 
                         logger.warning(f'A tabela {nome_dim} não passou na validação, info: {validator}')
-                        errors[nome_dim] = {'error': 'invalid'}
+                        errors[nome_dim] = {'error': {'invalid': validator}}
                 except KeyError as e: 
                     logger.warning(f'A coluna {str(e)} não existe em {nome}! ')
                     errors[nome_dim] = {'error': str(e)}

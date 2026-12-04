@@ -16,7 +16,7 @@ def modeling_schema_validation(df:pd.DataFrame, rules:dict[str,dict], nome:str) 
                 logger.info(f'A tabela {nome} passou na validação! ')
                 return True 
             else: 
-                difference['column_difference'] = {'expected': set(values), 'received': {set(df[column_name])}}
+                difference['column_difference'] = {'expected': set(values), 'received': set(df[column_name])}
                 logger.warning(f'A coluna {column_name} possui valores diferentes do esperado, diferença: {difference['column_difference']}')
         else: 
             logger.warning(f'A coluna {column_name} não existe em {nome}! ')
