@@ -86,7 +86,7 @@ class TaxisTripsTransformer(TransformingInterface[dict[str,pd.DataFrame]]):
                 errors[nome] = {'error': 'no-required_column'}
             else: 
                 try :
-                    data[nome] = data[required_column].dt.floor('h').astype(str)
+                    data[nome] = data[required_column].dt.strftime('%Y%m%d%H')
                 except KeyError as e: 
                     logger.warning(f"Erro, a coluna {required_column} não existe! ")
                     errors[nome] = {'error': str(e)}

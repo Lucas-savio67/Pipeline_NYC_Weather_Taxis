@@ -36,21 +36,26 @@ def test_success_taxis_trips_transforming():
                 } ,
                 'column': 'VendorID'
             }
+        } , 
+        'bk_columns': { 
+            'data_hora_partida': { 
+                'required_column': 'datetime'
+            } , 
         }
     }
     fake_data = {
-        "january": pd.DataFrame({"VendorID": pd.Series([1, 2], dtype="int32")}),
-        "february": pd.DataFrame({"VendorID": pd.Series([3], dtype="int32")}),
+        "january": pd.DataFrame({"VendorID": pd.Series([1, 2], dtype="int32"), 'datetime': pd.Series(['2020-01-01 10:00', '2020-01-01 11:00'], dtype='datetime64[ns]')}),
+        "february": pd.DataFrame({"VendorID": pd.Series([3], dtype="int32"), 'datetime': pd.Series(['2020-01-01 12:00'], dtype='datetime64[ns]')}),
     }
 
     transforming = TaxisTripsTransformer(validate_schema, fake_rules)
     transform = transforming.transform(fake_data)
-    expected_df = pd.DataFrame({"VendorID": pd.Series([1, 2, 3], dtype="int32") , 'VendorName': ['FakeVendor', 'FakeVendor2', 'FakeVendor3']})
-    
+    expected_df = pd.DataFrame({"VendorID": pd.Series([1, 2, 3], dtype="int32") , 'datetime' : pd.Series(['2020-01-01 10:00', '2020-01-01 11:00', '2020-01-01 12:00'], dtype='datetime64[ns]') ,'VendorName': ['FakeVendor', 'FakeVendor2', 'FakeVendor3'], 'data_hora_partida': pd.Series(['2020010110', '2020010111', '2020010112'])})
+    print(transform.real_transformed_data['yellow_taxis_trips'], expected_df)
     pd.testing.assert_frame_equal(
         transform.real_transformed_data['yellow_taxis_trips'], expected_df
     )
-    assert transform.errors == {'yellow_taxis_trips': {'concatenation': {}, 'columns': {}}}
+    assert transform.errors == {'yellow_taxis_trips': {'concatenation_errors': {}, 'columns_errors': {}, 'bks_errors': {}}}
 
 
 def test_no_data():

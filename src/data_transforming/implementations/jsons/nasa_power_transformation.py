@@ -85,7 +85,7 @@ class NasaPowerTransformation(TransformingInterface[dict]):
                 errors[nome] = {'error': 'no_required_column'}
             else:
                 try :
-                    df[nome] = df[required_column].dt.floor('h').astype(str)
+                    df[nome] = df[required_column].dt.strftime('%Y%m%d%H')
                 except KeyError as e: 
                     logger.warning(f"Erro, a coluna {required_column} não está no DataFrame!  ")
                     errors[nome] = {'error': str(e)}

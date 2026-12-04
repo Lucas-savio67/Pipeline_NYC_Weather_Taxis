@@ -70,6 +70,11 @@ def test_success_np_transforming_end_to_end():
         'datetime_columns': { 
                     'data_hora': {'format': '%Y%m%d%H'}
             },
+        'new_column': { 
+            'datahora_pk': { 
+                'required_column': 'data_hora'
+            }
+        }
                 
     }
     transforming = NasaPowerTransformation(fake_rules)
@@ -83,13 +88,14 @@ def test_success_np_transforming_end_to_end():
         ),
         'data_3': [1, 2, 3],
         'data_4': [4, 5, 6],
+        'datahora_pk': ['2020010100', '2020010101', '2020010102']
     })
 
     
     pd.testing.assert_frame_equal(
         transform.real_transformed_data['NasaPower'], expected_df
     )
-    assert transform.errors == {'NasaPower': {}}
+    assert transform.errors == {'NasaPower': {'datetime_column_errors': {}, 'datetime_pk_errors': {}}}
 def test_no_data(): 
     fake_rules = { 
         'rules_fake': 'fake'
