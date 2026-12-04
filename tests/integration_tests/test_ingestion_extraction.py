@@ -20,7 +20,7 @@ def test_success_ingestion_extraction(caplog):
     DataIngestion(json_ingestion).ingest_general_data('bronze', fake_data , 'bucket_falso')
     json_extractor = JsonExtractor(s3_client)
     with caplog.at_level(logging.INFO):
-        extraction = DataExtraction(json_extractor).extract_general_data('bucket_falso', 'bronze')
+        extraction = DataExtraction(json_extractor).extract_general_data('bucket_falso', 'bronze', 'JSONs/')
     expected_outcome = {key: fake_data['NasaPower']}
     assert extraction == expected_outcome
     extracted_data = {'bronze/JSONs/NasaPower/NasaPower.json': True}

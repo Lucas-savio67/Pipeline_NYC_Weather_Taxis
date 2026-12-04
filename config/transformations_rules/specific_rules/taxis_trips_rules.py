@@ -51,6 +51,14 @@ taxis_trips_rules = {
                 '99' : 'Null/unknown'
             } , 
             'column': 'RatecodeID'
+        } ,
+    } , 
+    'bk_columns': { 
+        'data_hora_partida': { 
+            'required_column': 'tpep_pickup_datetime'
+        } , 
+        'data_hora_termino': { 
+            'required_column': 'tpep_dropoff_datetime'
         }
     }
 }

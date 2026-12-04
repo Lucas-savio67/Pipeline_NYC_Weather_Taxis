@@ -18,6 +18,11 @@ def test_success_data_transforming(caplog):
             'datetime_columns': { 
                         'data_hora': {'format': '%Y%m%d%H'}
                 },
+            'new_column': { 
+                'datahora_pk': { 
+                    'required_column': 'data_hora'
+                }
+            }
                     
         }
     json_transforming = NasaPowerTransformation(fake_rules)
@@ -31,6 +36,7 @@ def test_success_data_transforming(caplog):
             ),
             'data_3': [1, 2, 3],
             'data_4': [4, 5, 6],
+            'datahora_pk' : ['2020010100', '2020010101', '2020010102']
         })
     transforming = DataTransforming(json_transforming)
     with caplog.at_level(logging.INFO):
@@ -53,6 +59,11 @@ def test_no_critical_error(caplog):
                 'datetime_columns': { 
                             'data_hora_fake': {'format': '%Y%m%d%H'}
                     },
+                'new_column': { 
+                                'datahora_pk': { 
+                                    'required_column': 'data_hora'
+                                }
+                            }
                         
             }
     fake_data = { 
@@ -69,6 +80,16 @@ def test_no_critical_error(caplog):
     transforming = DataTransforming(json_transforming) 
     with caplog.at_level(logging.INFO): 
         transforming.transform_general_data(fake_data, 'NasaPower')
-    error = {'NasaPower' : {'data_hora_fake': {'error': "'data_hora_fake'"}}}
+    errors = {
+        'datetime_column_errors': {
+            'data_hora_fake': {'error': "'data_hora_fake'"}
+        },
+        'datetime_pk_errors': {
+            'datahora_pk': {
+                'error': 'Can only use .dt accessor with datetimelike values'
+            }
+        },
+    }
+    all_errors = {'NasaPower' : errors}
     data_status = {'NasaPower': {'specific': False}}
-    assert f'Informações de Transformação: \nErros: {error} \nDados transformados: {data_status}' in caplog.text
+    assert f'Informações de Transformação: \nErros: {all_errors} \nDados transformados: {data_status}' in caplog.text

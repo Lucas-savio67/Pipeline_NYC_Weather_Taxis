@@ -24,10 +24,11 @@ class TaxisTripsTransformer(TransformingInterface[dict[str,pd.DataFrame]]):
         try :
             logger.info("Iniciando o fluxo de transformação do parquet taxis_trips! ")
             df, errors = self.concatenate_dfs(data)
-            if not errors: 
+            df, column_errors = self.create_new_columns(df)
+            df, bk_errors = self.create_bk_datetime_column(df)
+            if not column_errors and not bk_errors and not errors: 
                 transformed = True
-            df, column_errors = self.create_new_columns(df, self.rules)
-            all_errors = {'concatenation': errors, 'columns': column_errors}
+            all_errors = {'concatenation_errors': errors, 'columns_errors': column_errors, 'bks_errors': bk_errors}
             taxis_trips_info.real_transformed_data['yellow_taxis_trips'] = df 
             taxis_trips_info.errors['yellow_taxis_trips'] = all_errors
             taxis_trips_info.transformed_data['yellow_taxis_trips'] = {'specific': transformed}
@@ -54,8 +55,8 @@ class TaxisTripsTransformer(TransformingInterface[dict[str,pd.DataFrame]]):
             raise TaxisTripsErrors("Erro, nenhum DataFrame pode ser concatenado! ")
         df = pd.concat(valid_dfs, ignore_index=True)
         return df, errors
-    def create_new_columns(self, data:pd.DataFrame, rules:dict[str, dict]) -> pd.DataFrame: 
-        new_columns = rules.get('new_columns', {})
+    def create_new_columns(self, data:pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]: 
+        new_columns = self.rules.get('new_columns', {})
         errors = {}
         if not new_columns: 
             logger.warning("Erro, as colunas novas não foram passadas! ")
@@ -71,5 +72,26 @@ class TaxisTripsTransformer(TransformingInterface[dict[str,pd.DataFrame]]):
                 data[nome_coluna] = data[coluna].astype(str).map(new_column_data)
                 logger.info(f'A coluna {nome_coluna} foi criada, valores: {data[nome_coluna].unique()}')
         return data, errors
-        
-        
+    def create_bk_datetime_column(self, data:pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]: 
+        bk_columns = self.rules.get('bk_columns' , {})
+        errors = {}
+        if not bk_columns: 
+            logger.error('Erro, a criação de BKs de datas não existe! ')
+            raise TaxisTripsErrors('Erro, a criação de BKs de datas não existe! ')
+        logger.info("Iniciando o fluxo de criação de BKs de data...")
+        for nome, info in bk_columns.items(): 
+            required_column = info.get('required_column', {})
+            if not required_column: 
+                logger.warning(f'A coluna BK {nome} não possui a regra de coluna requerida! ')
+                errors[nome] = {'error': 'no_required_column'}
+            else: 
+                try :
+                    data[nome] = data[required_column].dt.strftime('%Y%m%d%H')
+                except KeyError as e: 
+                    logger.warning(f"Erro, a coluna {required_column} não existe! ")
+                    errors[nome] = {'error': str(e)}
+                except AttributeError as e: 
+                    logger.warning(f'A coluna {required_column} não é do tipo data! ')
+                    errors[nome] = {'error': str(e)}
+        logger.info("Finalizando o fluxo de criação de BKs de data...")
+        return data, errors

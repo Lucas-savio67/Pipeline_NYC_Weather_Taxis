@@ -26,11 +26,11 @@ class NasaPowerTransformation(TransformingInterface[dict]):
             
             df = self.structure_json(data)
             df, df_errors= self.create_datetime_column(df)
-            if not df_errors: 
+            df, datetime_df_errors = self.create_datetime_pk(df)
+            if not df_errors and not datetime_df_errors: 
                 transformed = True 
-            np_info.errors['NasaPower'] = df_errors
+            np_info.errors['NasaPower'] = {'datetime_column_errors': df_errors, 'datetime_pk_errors': datetime_df_errors}
             np_info.real_transformed_data['NasaPower'] = df 
-            
             np_info.transformed_data['NasaPower'] = {'specific': transformed}
             np_info.info['NasaPower'] = {'info': {'tamanho_df': len(df) , 'tipos_colunas': df.dtypes.astype(str).to_list()}}
             logger.info("Fluxo de transformação do JSON NasaPower finalizado! ")
@@ -38,10 +38,6 @@ class NasaPowerTransformation(TransformingInterface[dict]):
         except NasaPowerErrors as e: 
             logger.error(f'Erro, crítico {str(e)} impossibilitou NasaPower de realizar transformações! ')
             raise NasaPowerErrors(critical_error)
-
-            
-
-        
     def structure_json(self, data:dict) -> pd.DataFrame : 
         logger.info('Estruturando o JSON NasaPower...')
         
@@ -56,9 +52,6 @@ class NasaPowerTransformation(TransformingInterface[dict]):
         except (KeyError,IndexError, ValueError, TypeError) as e: 
             logger.warning(f"Erro: {str(e)}! impossibilitou a estrutuação de NasaPower! ")
             raise NasaPowerErrors(f'O erro {str(e)} impossibilitou a estrutuação de NasaPower! ')
-            
-        
-        
     def create_datetime_column(self, df:pd.DataFrame) -> tuple[pd.DataFrame, dict[str,dict]]: 
         errors = {} 
         coluna_datas = self.rules.get('datetime_columns', {})
@@ -78,7 +71,30 @@ class NasaPowerTransformation(TransformingInterface[dict]):
                 errors[nome] = {'error': str(e)}
         logger.info("Fluxo de tratamento de colunas datetime terminando! ")
         return df, errors
-        
+    def create_datetime_pk(self , df:pd.DataFrame) -> tuple[pd.DataFrame, dict[str,dict]]:
+        errors = {}
+        new_column = self.rules.get('new_column' , {})
+        if not new_column: 
+            logger.error('Erro, verifique se a regra de criação de novas colunas foi estabelecida! ')
+            raise NasaPowerErrors("Erro, verifique se a regra de criação de novas colunas foi estabelecida! ")
+        logger.info("Iniciando o fluxo de criação da PK de NasaPower...")
+        for nome, info in new_column.items():
+            required_column = info.get('required_column', {})
+            if not required_column: 
+                logger.warning("Erro, verifique se a coluna requerida está no DataFrame! ")
+                errors[nome] = {'error': 'no_required_column'}
+            else:
+                try :
+                    df[nome] = df[required_column].dt.strftime('%Y%m%d%H')
+                except KeyError as e: 
+                    logger.warning(f"Erro, a coluna {required_column} não está no DataFrame!  ")
+                    errors[nome] = {'error': str(e)}
+                except AttributeError as e: 
+                    logger.warning(f"Erro, a coluna {required_column} não é do tipo data! ")
+                    errors[nome] = {'error': str(e)}
+        logger.info("Finalizando o fluxo de criação da PK de NasaPower...")
+        return df,errors
+
 
 
         

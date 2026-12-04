@@ -4,4 +4,5 @@ from src.data_extraction.interfaces.extraction_interface import ExtractionInterf
 class ExtractionModel: 
     implementation:ExtractionInterface
     bucket_name:str 
-    layer:str 
+    layer:str
+    prefix:str

@@ -34,13 +34,18 @@ def test_success_extraction_transforming():
 
     extraction = DataExtraction(JsonExtractor(s3_client))
 
-    dados_extraidos = extraction.extract_general_data(bucket, "bronze")
+    dados_extraidos = extraction.extract_general_data(bucket, "bronze", "JSONs/")
     
     regras = {
         "important_columns": ["data", "data_2", "data_index"],
         "datetime_columns": {
             "data_hora": {"format": "%Y%m%d%H"}
-        },
+        }, 
+        'new_column': { 
+            'datahora_pk': { 
+                'required_column': 'data_hora'
+            }
+        }
     }
     transforming = DataTransforming(NasaPowerTransformation(regras))
     
@@ -50,13 +55,14 @@ def test_success_extraction_transforming():
     resultado = transforming.transform_general_data(
         dados_extraidos[key], "NasaPower"
     )
-
     esperado = pd.DataFrame({
         "data_index": [0, 1],
         "data_hora": pd.to_datetime(
             ["2020010100", "2020010101"], format="%Y%m%d%H"
         ),
         "data_3": [1, 2],
-        "data_4": [4, 5],
+        "data_4": [4, 5], 
+        'datahora_pk': ['2020010100', '2020010101']
     })
+    print(resultado['NasaPower'])
     pd.testing.assert_frame_equal(resultado["NasaPower"], esperado)
