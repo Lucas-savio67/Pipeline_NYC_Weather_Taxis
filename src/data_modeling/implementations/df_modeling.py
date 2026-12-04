@@ -1,0 +1,56 @@
+from config.return_contracts.modeling_contract import ModelingInfo
+from src.data_modeling.interfaces.modeling_interface import ModelingInterface
+from utils.modeling_schema_validator import modeling_schema_validation
+import logging 
+logger = logging.getLogger(__name__)
+import pandas as pd 
+
+class DfModelingErrors(Exception): 
+    pass
+class DfModeling(ModelingInterface): 
+    def __init__(self, rules:dict[str,dict], validator:modeling_schema_validation) -> None: 
+        self.rules = rules 
+        self.validator = validator
+    def modelate_data(self, data:dict[str,pd.DataFrame]) -> ModelingInfo:
+        if not data: 
+            logger.error("Erro, nenhum dado foi extraído! ")
+            raise DfModelingErrors('Erro, nenhum dado foi extraído! ')
+        logger.info("Iniciando o fluxo de modelagem dos dados...")
+        modelated_data = {}
+        all_errors = {}
+        for nome, df in data.items(): 
+            regras_tabela = self.rules.get(nome, {})
+            if not regras_tabela: 
+                logger.warning(f"Não há nenhuma regra de modelagem associada a {nome}! ")
+            dims, errors = self._create_dimensions(df, regras_tabela, nome)
+            modelated_data['dims'] = dims
+            all_errors['dim_errors'] = errors
+        return ModelingInfo(modelated_data=modelated_data , errors=all_errors)
+    def _create_dimensions(self, df:pd.DataFrame, rules:dict[str, dict], nome:str) -> tuple[dict[str,pd.DataFrame], dict[str,dict]]: 
+        dimensões = rules.get('dimensions', {})
+        created_dimensions = {}
+        errors = {}
+        if not dimensões: 
+            logger.warning(f'A tabela {nome} não possui regras de criação de tabelas dimensão! ')
+            return None
+        logger.info("Iniciando o fluxo de criação de tabelas dimensão...")
+        for nome_dim, info_dim in dimensões.items(): 
+            columns = info_dim.get('columns', {})
+            validation = info_dim.get('validation', {})
+            if not columns: 
+                logger.warning(f'Colunas essenciais referentes a {nome_dim} não foram passadas! ')
+                errors[nome_dim] = {'error': 'no_essential_columns'}
+            else:
+                try:
+                    validator = self.validator(df[columns].drop_duplicates().dropna(), validation, nome_dim )
+                    if validator is True: 
+                        created_dimensions[nome_dim] = df[columns].drop_duplicates().dropna()
+                        logger.info(f'A dimensão {nome_dim} foi criada com sucesso! ')
+                    else: 
+                        logger.warning(f'A tabela {nome_dim} não passou na validação, info: {validator}')
+                        errors[nome_dim] = {'error': 'invalid'}
+                except KeyError as e: 
+                    logger.warning(f'A coluna {str(e)} não existe em {nome}! ')
+                    errors[nome_dim] = {'error': str(e)}
+        return created_dimensions, errors
+
