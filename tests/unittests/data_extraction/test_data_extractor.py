@@ -20,7 +20,7 @@ def test_success_data_extraction(caplog):
     json_extraction = JsonExtractor(s3_client)
     extraction = DataExtraction(json_extraction)
     with caplog.at_level(logging.INFO):
-        extract = extraction.extract_general_data('bucket_falso' ,'bronze')
+        extract = extraction.extract_general_data('bucket_falso' ,'bronze', 'JSONs/')
     extracted_data = {'bronze/JSONs/NasaPower/NasaPower.json': True}
     assert f"Informações de extração: \nDados extraídos: {extracted_data} \nErros: {{}}"
     assert extract== {key:expected_json}
@@ -35,7 +35,7 @@ def test_critical_error(caplog):
     
     with caplog.at_level(logging.ERROR):
             extraction = DataExtraction(json_extractor).extract_general_data(
-                'bucket_falso', 'bronze'
+                'bucket_falso', 'bronze', 'JSONs/'
             )
 
     assert "Erro crítico, impossível extrair os dados: " in caplog.text
@@ -52,7 +52,7 @@ def test_no_critical_error(caplog):
     json_extractor = JsonExtractor(s3_client)
     
     with caplog.at_level(logging.INFO):
-        extraction =  DataExtraction(json_extractor).extract_general_data('bucket_falso', 'bronze')
+        extraction =  DataExtraction(json_extractor).extract_general_data('bucket_falso', 'bronze', 'JSONs/')
     extracted_data = {'bronze/JSONs/NasaPower/NasaPower.json': False}
     error = {'bronze/JSONs/NasaPower/NasaPower.json': {'error': 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'}}
     assert f"Informações de extração: \nDados extraídos: {extracted_data} \nErros: {error}" in caplog.text

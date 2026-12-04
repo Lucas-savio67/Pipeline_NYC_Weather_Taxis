@@ -12,14 +12,14 @@ class JSONExtractorErrors(Exception):
 class JsonExtractor(ExtractionInterface): 
     def __init__(self, s3_client:S3Client) -> None : 
         self.client = s3_client
-    def extract(self, bucket_name, layer) -> ExtractionInfo:
+    def extract(self, bucket_name, layer, prefix) -> ExtractionInfo:
         extracted_json = {}
         errors = {}
         extracted_data = {}
         logger.info("Iniciando a extração de arquivos JSON do S3... ")
         try :
             paginator = self.client.get_paginator('list_objects_v2')
-            pages = paginator.paginate(Bucket=bucket_name, Prefix=f'{layer}/JSONs/')
+            pages = paginator.paginate(Bucket=bucket_name, Prefix=f'{layer}/{prefix}')
             for page in pages: 
                 if 'Contents' in page:
                     for objeto in page['Contents']:

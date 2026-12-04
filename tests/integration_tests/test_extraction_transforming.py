@@ -34,7 +34,7 @@ def test_success_extraction_transforming():
 
     extraction = DataExtraction(JsonExtractor(s3_client))
 
-    dados_extraidos = extraction.extract_general_data(bucket, "bronze")
+    dados_extraidos = extraction.extract_general_data(bucket, "bronze", "JSONs/")
     
     regras = {
         "important_columns": ["data", "data_2", "data_index"],

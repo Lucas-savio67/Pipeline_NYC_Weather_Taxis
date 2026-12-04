@@ -8,10 +8,10 @@ logger = logging.getLogger(__name__)
 class DataExtraction: 
     def __init__(self, extraction:ExtractionInterface) -> None: 
         self.extraction = extraction 
-    def extract_general_data(self, bucket_name:str,layer:str ) -> dict[str,Any]: 
+    def extract_general_data(self, bucket_name:str,layer:str, prefix:str ) -> dict[str,Any]: 
         logger.info("Iniciando o fluxo de extração dos dados...")
         try :
-            extraction= self.extraction.extract(bucket_name,layer)
+            extraction= self.extraction.extract(bucket_name,layer, prefix)
             logger.info(f"Informações de extração: \nDados extraídos: {extraction.extracted_data} \nErros: {extraction.errors}")
             return extraction.real_extracted_data
         except (JSONExtractorErrors, ParquetExtractorErrors) as e: 

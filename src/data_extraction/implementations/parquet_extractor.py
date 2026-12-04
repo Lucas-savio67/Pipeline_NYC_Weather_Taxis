@@ -11,23 +11,29 @@ class ParquetExtractorErrors(Exception):
 class ParquetExtractor(ExtractionInterface): 
     def __init__(self, s3_client:S3Client) -> None: 
         self.client = s3_client 
-    def extract(self, bucket_name, layer) -> ExtractionInfo:
+    def extract(self, bucket_name, layer, prefix) -> ExtractionInfo:
         extracted_parquets = {}
         errors = {}
         extracted_data = {}
+        
         try : 
             logger.info("Iniciando o fluxo de extração de parquets...")
             paginator = self.client.get_paginator('list_objects_v2')
-            pages = paginator.paginate(Bucket = bucket_name, Prefix=f'{layer}/parquets/')
+            pages = paginator.paginate(Bucket = bucket_name, Prefix=f'{layer}/{prefix}')
+            
             for page in pages: 
                 if 'Contents' in page: 
                     for object in page['Contents']: 
+                        
                         extracted=False
                         try :
                             caminho_s3 = object['Key']
+                            
                             response = self.client.get_object(Bucket=bucket_name, Key=caminho_s3)
                             bytes_content = response['Body'].read()
+                            
                             df = pd.read_parquet(io.BytesIO(bytes_content), engine='pyarrow')
+                            
                             extracted_parquets[caminho_s3] = df 
                             logger.info(f"O parquet {caminho_s3} foi extraído e transformado em DataFrame com sucesso! ")
                             extracted=True
