@@ -1,5 +1,4 @@
 from src.data_modeling.interfaces.modeling_interface import ModelingInterface
-from utils.modeling_schema_validator import modeling_schema_validation
 import pandas as pd
 class DataModeling: 
     def __init__(self, interface:ModelingInterface) -> None: 

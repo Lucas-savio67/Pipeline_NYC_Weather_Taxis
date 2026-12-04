@@ -22,9 +22,10 @@ class DfModeling(ModelingInterface):
             regras_tabela = self.rules.get(nome, {})
             if not regras_tabela: 
                 logger.warning(f"Não há nenhuma regra de modelagem associada a {nome}! ")
-            dims, errors = self._create_dimensions(df, regras_tabela, nome)
-            modelated_data['dims'] = dims
-            all_errors['dim_errors'] = errors
+            else:
+                dims, errors = self._create_dimensions(df, regras_tabela, nome)
+                modelated_data['dims'] = dims
+                all_errors['dim_errors'] = errors
         return ModelingInfo(modelated_data=modelated_data , errors=all_errors)
     def _create_dimensions(self, df:pd.DataFrame, rules:dict[str, dict], nome:str) -> tuple[dict[str,pd.DataFrame], dict[str,dict]]: 
         dimensões = rules.get('dimensions', {})

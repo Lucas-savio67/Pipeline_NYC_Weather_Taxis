@@ -1,5 +1,5 @@
 modeling_rules = { 
-    'yellow_taxis_trips_nyc' : { 
+    'yellow_taxis_trips' : { 
         'dimensions': { 
             'dim_provedor': { 
                 'columns': ['id_prestadora', 'nome_prestadora'] , 

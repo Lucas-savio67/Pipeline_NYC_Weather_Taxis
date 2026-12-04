@@ -18,6 +18,7 @@ from config.stage_settings.modeling_config.modeling_data import return_modeling_
 from config.stage_settings.modeling_config.modeling_settings import ModelingOrchestration
 from config.modeling_rules.modeling_rules import modeling_rules
 from utils.modeling_schema_validator import modeling_schema_validation
+from utils.name_cleaner import name_cleaner
 logger = logging.getLogger(__name__)
 def main():
     try :
@@ -49,8 +50,7 @@ def main():
         silver_extract_data_info = return_silver_extraction_data(s3_client, credencials['bucket_name'], 'silver')
         extract = silver_extraction.orchestrate_extraction(silver_extract_data_info)
         data_modeling = ModelingOrchestration(DataModeling)
-        return_data_modeling_info = return_modeling_data(modeling_rules, modeling_schema_validation , extract)
-        print(return_data_modeling_info)
+        return_data_modeling_info = return_modeling_data(modeling_rules, modeling_schema_validation , extract, name_cleaner)
         modelate_data = data_modeling.orchestrate_data_modeling(return_data_modeling_info)
         print(modelate_data)
         return 'Fluxo finalizado com sucesso! '
