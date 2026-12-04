@@ -51,7 +51,7 @@ def test_success_taxis_trips_transforming():
     transforming = TaxisTripsTransformer(validate_schema, fake_rules)
     transform = transforming.transform(fake_data)
     expected_df = pd.DataFrame({"VendorID": pd.Series([1, 2, 3], dtype="int32") , 'datetime' : pd.Series(['2020-01-01 10:00', '2020-01-01 11:00', '2020-01-01 12:00'], dtype='datetime64[ns]') ,'VendorName': ['FakeVendor', 'FakeVendor2', 'FakeVendor3'], 'data_hora_partida': pd.Series(['2020010110', '2020010111', '2020010112'])})
-    print(transform.real_transformed_data['yellow_taxis_trips'], expected_df)
+
     pd.testing.assert_frame_equal(
         transform.real_transformed_data['yellow_taxis_trips'], expected_df
     )
@@ -206,3 +206,16 @@ def test_no_rule(df):
     transforming = TaxisTripsTransformer(validate_schema, rules)
     with pytest.raises(TaxisTripsErrors):
         transforming.create_bk_datetime_column(df)
+def test_no_required_column(df, caplog): 
+    rules = { 
+            'bk_columns': { 
+                'data_hora_partida': { 
+                                    
+                                } 
+            }
+                }
+    transforming = TaxisTripsTransformer(validate_schema, rules)
+    with caplog.at_level(logging.WARNING):
+        final_df, errors = transforming.create_bk_datetime_column(df)
+    assert errors == {'data_hora_partida': {'error': 'no_required_column'}}
+    assert 'coluna requerida' in caplog.text

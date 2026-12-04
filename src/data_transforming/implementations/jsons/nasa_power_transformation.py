@@ -79,7 +79,7 @@ class NasaPowerTransformation(TransformingInterface[dict]):
             raise NasaPowerErrors("Erro, verifique se a regra de criação de novas colunas foi estabelecida! ")
         logger.info("Iniciando o fluxo de criação da PK de NasaPower...")
         for nome, info in new_column.items():
-            required_column = info['required_column']
+            required_column = info.get('required_column', {})
             if not required_column: 
                 logger.warning("Erro, verifique se a coluna requerida está no DataFrame! ")
                 errors[nome] = {'error': 'no_required_column'}

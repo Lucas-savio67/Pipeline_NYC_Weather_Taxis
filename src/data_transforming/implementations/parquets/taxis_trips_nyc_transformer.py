@@ -80,10 +80,10 @@ class TaxisTripsTransformer(TransformingInterface[dict[str,pd.DataFrame]]):
             raise TaxisTripsErrors('Erro, a criação de BKs de datas não existe! ')
         logger.info("Iniciando o fluxo de criação de BKs de data...")
         for nome, info in bk_columns.items(): 
-            required_column = info['required_column']
+            required_column = info.get('required_column', {})
             if not required_column: 
-                logger.warning(f'A coluna BK {nome} não possui a regra de coluna requirida! ')
-                errors[nome] = {'error': 'no-required_column'}
+                logger.warning(f'A coluna BK {nome} não possui a regra de coluna requerida! ')
+                errors[nome] = {'error': 'no_required_column'}
             else: 
                 try :
                     data[nome] = data[required_column].dt.strftime('%Y%m%d%H')

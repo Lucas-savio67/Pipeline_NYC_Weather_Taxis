@@ -186,3 +186,17 @@ def test_no_rule(df):
     transforming = NasaPowerTransformation(rules)
     with pytest.raises(NasaPowerErrors): 
         transforming.create_datetime_pk(df)
+def test_no_required_column(df, caplog): 
+    rules = { 
+            'new_column' :{ 
+                'datahora_pk': {
+
+                }
+
+            }          
+                    }
+    transforming = NasaPowerTransformation(rules)
+    with caplog.at_level(logging.WARNING):
+        final_df, errors = transforming.create_datetime_pk(df)
+    assert errors == {'datahora_pk': {'error': 'no_required_column'}}
+    assert 'coluna requerida' in caplog.text
