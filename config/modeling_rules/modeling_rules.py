@@ -13,6 +13,12 @@ modeling_rules = {
                     }
                 }
             } 
+        } , 
+        'facts': {
+            'fact_trips': { 
+                'columns': 'all' , 
+                }
+            }
         }
     }
-}
+
