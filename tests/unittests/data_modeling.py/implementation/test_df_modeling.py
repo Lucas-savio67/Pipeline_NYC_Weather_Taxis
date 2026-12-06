@@ -27,7 +27,7 @@ def test_existent_columns(df):
         }
     }
     modeling = DfModeling(rules, modeling_schema_validation)
-    dim, errors = modeling._create_dimensions(df)
+    dim, errors, status = modeling._create_dimensions(df)
     assert not errors 
     assert dim['dim_provedor'].columns.to_list() == ['provedor', 'nome_provedor']
     assert dim['dim_provedor'].duplicated().sum() == 0
@@ -51,7 +51,7 @@ def test_key_error(df, caplog):
         }   }
     modeling = DfModeling(rules, modeling_schema_validation)
     with caplog.at_level(logging.WARNING):
-        dim,errors  = modeling._create_dimensions(df)
+        dim,errors, status  = modeling._create_dimensions(df)
     assert errors == {'dim_provedor': {'error': '"[\'provedor_fake\'] not in index"'}}
     assert 'pertencem' in caplog.text
 def test_invalid_dim(df, caplog): 
@@ -75,7 +75,7 @@ def test_invalid_dim(df, caplog):
     }
     modeling = DfModeling(rules, modeling_schema_validation)
     with caplog.at_level(logging.WARNING): 
-        dim, errors  = modeling._create_dimensions(df)
+        dim, errors, status  = modeling._create_dimensions(df)
     difference = {'column_difference': {'expected': {1,2,3,6}, 'received': {1,2,3,5}}}
     
     assert errors == {'dim_provedor': {'error': {'invalid': difference}}}

@@ -10,6 +10,6 @@ def return_extraction_data(s3_client:S3Client, bucket_name:str, layer:str) -> di
     return implementations
 def return_silver_extraction_data(s3_client:S3Client, bucket_name, layer:str) -> dict[str, ExtractionModel]: 
     implementation = { 
-        'silver_parquets': ExtractionModel(ParquetExtractor(s3_client), bucket_name, layer, 'parquets/yellow_taxis_trips/')
+        'silver_parquets': ExtractionModel(ParquetExtractor(s3_client), bucket_name, layer, 'parquets/')
     } 
     return implementation
