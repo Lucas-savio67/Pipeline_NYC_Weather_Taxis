@@ -10,33 +10,31 @@ def df():
         'provedor': [1,2,3,2,5,1] , 
         'nome_provedor': ['provedor_1', 'provedor_2', 'provedor_3', 'provedor_2' ,'provedor_5', 'provedor_1']
     })
-    return df 
+    return {'yellow_taxis_trips': df}
 def test_existent_columns(df): 
     rules = { 
         'dimensions': { 
-                    'dim_provedor': { 
-                        'columns': ['provedor', 'nome_provedor'] , 
-                        'validation': {
-                            'required_columns': { 
-                                'provedor' : [1,2,3,5]                   
-                            } , 
-                            'important_columns': {
-                                'name': 'nome_provedor' , 
-                                'values': ['Creative Mobile Technologies, LLC' , 'Curb Mobility, LLC' , 'Myle Technologies Inc' , 'Helix']
-                            }
-                        }
-                    } 
+            'yellow_taxis_trips': { 
+                'dim_provedor': { 
+                    'columns': ['provedor', 'nome_provedor'] , 
+                    'validation': {
+                        'required_columns': { 
+                            'provedor' : [1,2, 3,5]                   
+                        } , 
+                    }
                 }
+            }
+        }
     }
     modeling = DfModeling(rules, modeling_schema_validation)
-    errors  = modeling._create_dimensions(df, rules, 'dim_provedor')
-    
+    dim, errors = modeling._create_dimensions(df)
     assert not errors 
-    assert modeling.created_dims['dim_provedor'].columns.to_list() == ['provedor', 'nome_provedor']
-    assert modeling.created_dims['dim_provedor'].duplicated().sum() == 0
+    assert dim['dim_provedor'].columns.to_list() == ['provedor', 'nome_provedor']
+    assert dim['dim_provedor'].duplicated().sum() == 0
 def test_key_error(df, caplog): 
     rules = { 
             'dimensions': { 
+                'yellow_taxis_trips' : {
                         'dim_provedor': { 
                             'columns': ['provedor_fake', 'nome_provedor'] , 
                             'validation': {
@@ -50,15 +48,16 @@ def test_key_error(df, caplog):
                             }
                         } 
                     }
-        }
+        }   }
     modeling = DfModeling(rules, modeling_schema_validation)
     with caplog.at_level(logging.WARNING):
-        errors  = modeling._create_dimensions(df, rules, 'dim_provedor')
+        dim,errors  = modeling._create_dimensions(df)
     assert errors == {'dim_provedor': {'error': '"[\'provedor_fake\'] not in index"'}}
-    assert 'não existe' in caplog.text
+    assert 'pertencem' in caplog.text
 def test_invalid_dim(df, caplog): 
     rules = { 
                 'dimensions': { 
+                    'yellow_taxis_trips' :{
                             'dim_provedor': { 
                                 'columns': ['provedor', 'nome_provedor'] , 
                                 'validation': {
@@ -73,9 +72,10 @@ def test_invalid_dim(df, caplog):
                             } 
                         }
             }
+    }
     modeling = DfModeling(rules, modeling_schema_validation)
     with caplog.at_level(logging.WARNING): 
-        errors  = modeling._create_dimensions(df, rules, 'dim_provedor')
+        dim, errors  = modeling._create_dimensions(df)
     difference = {'column_difference': {'expected': {1,2,3,6}, 'received': {1,2,3,5}}}
     
     assert errors == {'dim_provedor': {'error': {'invalid': difference}}}

@@ -19,48 +19,38 @@ class DfModeling(ModelingInterface):
         logger.info("Iniciando o fluxo de modelagem dos dados...")
         modelated_data = {}
         all_errors = {}
-        for nome, df in data.items(): 
-            regras_tabela = self.rules.get(nome, {})
-            if not regras_tabela: 
-                logger.warning(f"Não há nenhuma regra de modelagem associada a {nome}! ")
-            else:
-                dims, dim_errors = self._create_dimensions(df, regras_tabela, nome)
-                facts, fact_errors = self._create_facts(df, regras_tabela, nome)
-                if not dims and not facts: 
-                    continue
-                else:
-                    all_errors.update(dim_errors)
-                    modelated_data.update(dims)
-                    all_errors.update(fact_errors)
-                    modelated_data.update(facts)
-        return ModelingInfo(modelated_data=modelated_data , errors=all_errors)
-    def _create_dimensions(self, df:pd.DataFrame, rules:dict[str, dict], nome:str) -> dict[str,dict]: 
-        dimensões = rules.get('dimensions', {})
+        dims, dim_errors = self._create_dimensions(data)
+        modelated_data['dims'] = dims 
+        all_errors['dim_errors'] = dim_errors
+        return ModelingInfo(modelated_data=modelated_data, errors=all_errors)
+    def _create_dimensions(self, data:dict[str, pd.DataFrame]) -> tuple[dict[str,pd.DataFrame], dict[str,dict]]: 
+        dimensões = self.rules.get('dimensions', {})
         errors = {}
+        created_dims = {}
         if not dimensões: 
-            logger.warning(f'A tabela {nome} não possui regras de criação de tabelas dimensão! ')
+            logger.warning(f'Regras de criação de tabeas dimensão não foram passadas! ')
             return None
-        logger.info(f"Iniciando o fluxo de criação de tabelas dimensão referentes a {nome}...")
-        for nome_dim, info_dim in dimensões.items(): 
-            columns = info_dim.get('columns', {})
-            validation = info_dim.get('validation', {})
-            created_dims = {}
-            if not columns: 
-                logger.warning(f'Colunas essenciais referentes a {nome_dim} não foram passadas! ')
-                errors[nome_dim] = {'error': 'no_essential_columns'}
-            else:
-                try:
-                    validator = self.validator(df[columns].drop_duplicates().dropna().reset_index(drop=True), validation, nome_dim )
-                    if validator is True: 
-                        created_dims[nome_dim] = df[columns].drop_duplicates().dropna().reset_index(drop=True)
-                        logger.info(f'A dimensão {nome_dim} foi criada com sucesso! ')
-                    else: 
-                        logger.warning(f'A tabela {nome_dim} não passou na validação, info: {validator}')
-                        errors[nome_dim] = {'error': {'invalid': validator}}
-                except KeyError as e: 
-                    logger.warning(f'A coluna {str(e)} não existe em {nome}! ')
-                    errors[nome_dim] = {'error': str(e)}
-        logger.info(f"Finalizando o fluxo de criação de tabelas dimensão referentes a {nome}...")
+        logger.info(f"Iniciando o fluxo de criação de tabelas dimensão...")
+        for base_table, base_info in dimensões.items(): 
+            df = data[base_table] 
+            for nome_dim, info_dim in base_info.items(): 
+                columns = info_dim.get('columns', [])
+                validation_rules = info_dim.get('validation' , {})
+                if not columns: 
+                    logger.warning(f"Erro, colunas requeridas para modelagem de {nome_dim} não foram passadas! ")
+                    errors[nome_dim] = {'error': 'no_columns'}
+                else: 
+                    logger.info(f"Criando a tabela dimensão {nome_dim}...")
+                    try :
+                        validation = self.validator(df[columns].drop_duplicates().dropna().reset_index(drop=True) ,validation_rules, nome_dim)
+                        if validation is True:
+                            created_dims[nome_dim] = df[columns].drop_duplicates().dropna().reset_index(drop=True)
+                        else: 
+                            logger.warning(f'Erro, a dimensão {nome_dim} não passou na validação! ')
+                            errors[nome_dim] = {'error': {'invalid': validation}}
+                    except KeyError as e: 
+                        logger.warning(f'Erro, verifique se as colunas {columns} pertencem ao DataFrame! ')
+                        errors[nome_dim] = {'error': str(e)}
         return created_dims, errors
     def _create_facts(self, df:pd.DataFrame, rules:dict[str, dict], nome:str) ->  dict[str,dict]: 
         facts = rules.get('facts', {})
