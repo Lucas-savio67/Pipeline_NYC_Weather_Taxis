@@ -6,5 +6,5 @@ class ModelingOrchestration:
         self.data_modeling = data_modeling 
     def orchestrate_data_modeling(self, implementations:dict[str, ModelingModel]) -> dict[str,pd.DataFrame]: 
         for model in implementations.values(): 
-            data_modeling = self.data_modeling(model.implementation).modelate_data(model.data)
+            data_modeling = self.data_modeling(model.implementation).modelate_data(model.data, model.parquet_discovering)
             return data_modeling
