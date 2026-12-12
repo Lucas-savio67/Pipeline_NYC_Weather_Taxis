@@ -28,7 +28,8 @@ class ParquetExtractor(ExtractionInterface):
                         extracted=False
                         try :
                             caminho_s3 = object['Key']
-                            
+                            if not caminho_s3.endswith('.parquet'):
+                                continue
                             response = self.client.get_object(Bucket=bucket_name, Key=caminho_s3)
                             bytes_content = response['Body'].read()
                             
@@ -52,7 +53,4 @@ class ParquetExtractor(ExtractionInterface):
             logger.warning(f"Erro ao listar os objetos: {str(e)}")
             raise ParquetExtractorErrors(f'Erro ao listar os objetos: {str(e)}') 
         logger.info("Finalizando o fluxo de extração de arquivos Parquet...")
-        ExtractionInfo.extracted_data = extracted_data 
-        ExtractionInfo.errors = errors 
-        ExtractionInfo.real_extracted_data = extracted_parquets
-        return ExtractionInfo
+        return ExtractionInfo(extracted_data=extracted_data, errors=errors, real_extracted_data=extracted_parquets)
