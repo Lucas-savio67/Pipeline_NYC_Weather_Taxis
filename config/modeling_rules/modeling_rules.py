@@ -31,7 +31,8 @@ modeling_rules = {
                     'method': TaxisZonesMerge._criar_dim_taxis_zones , 
                     'right_on': 'Location ID' , 
                     'left_on': 'id_local_embarque' , 
-                    'how': 'inner'
+                    'how': 'inner' , 
+                    'drop_columns': ['Shape Area' , 'Shape Length' , 'Shape Geometry']
                 }
             }
         }

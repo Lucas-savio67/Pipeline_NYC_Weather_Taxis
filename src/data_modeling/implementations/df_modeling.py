@@ -143,5 +143,5 @@ class DfModeling(ModelingInterface):
                     errors[nome_dim] = {'error': str(e)}
         logger.info("Finalizando o fluxo de criação de tabelas dimensão com merge...")
         return created_merge_dims, errors, status
-                
+        
 
