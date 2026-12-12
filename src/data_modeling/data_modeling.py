@@ -14,4 +14,4 @@ class DataModeling:
             return data_modeling.modelated_data
         except DfModelingErrors as e: 
             logger.error(f"Erro crítico {str(e)}! ")
-            raise e
+            raise(e)
