@@ -36,7 +36,7 @@ def main():
         #ingestion = IngestionOrchestration(DataIngestion)
         #ingestion_data_info = return_ingestion_data(s3_client, credencials['bucket_name'], 'bronze', read_data)
         #ingest_data = ingestion.orchestrate_ingestion(ingestion_data_info)
-        extraction = ExtractiongOrchestration(DataExtraction)
+        extraction = ExtractionOrchestration(DataExtraction)
         extract_data_info = return_extraction_data(s3_client, credencials['bucket_name'], 'bronze')
         extracted = extraction.orchestrate_extraction(extract_data_info)
         transformation = TransformingOrchestration(DataTransforming)

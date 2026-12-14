@@ -19,7 +19,7 @@ Para validar as etapas de leitura, ingestão, extração, transformação, model
 gravação Gold sem acessar a API ou a AWS:
 
 ```bash
-python -m pytest tests/integration_tests/test_full_pipeline_smoke.py -q
+python -m pytest tests/integration_tests/test_full_pipeline_smoke.py -o log_cli=true -o log_cli_level=INFO
 ```
 
 O teste usa viagens e zonas sintéticas, simula o S3 com Moto e substitui a resposta

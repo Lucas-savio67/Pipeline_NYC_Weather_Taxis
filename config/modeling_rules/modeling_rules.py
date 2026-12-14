@@ -10,6 +10,23 @@ modeling_rules = {
                         'id_prestadora' : [1,2,6,7]                   
                     } , 
                 }
+            } , 
+            'dim_tipo_tarifa': { 
+                'columns': ['id_tarifa' , 'tipo_tarifa'] , 
+                'validation' : { 
+                    'required_columns': {
+                        'id_tarifa': [1,2,3,4,5,6,99]
+                    }
+                }
+            } , 
+
+            'dim_tipo_pagamento': { 
+                'columns': ['id_tipo_pagamento' , 'tipo_pagamento'] , 
+                'validation': { 
+                    'required_columns': { 
+                        'id_tipo_pagamento': [0,1,2,3,4,5,6]
+                    }
+                }
             }
         } ,
         'NasaPower': {
