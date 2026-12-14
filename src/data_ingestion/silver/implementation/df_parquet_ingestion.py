@@ -28,7 +28,7 @@ class DfParquetIngestion(IngestionInterface):
                     df.to_parquet(buffer)
                     buffer.seek(0)
                     logger.info(f'O DataFrame {nome} foi transformado em parquet com sucesso! ')
-                    self.client.put_object(Bucket=bucket_name, Body=buffer.getvalue(), Key=f'{layer}/{nome}/{nome}.parquet')
+                    self.client.put_object(Bucket=bucket_name, Body=buffer.getvalue(), Key=f'{layer}/parquets/{nome}/{nome}.parquet')
                     logger.info(f'O Parquet {nome} foi enviado a camada silver so S3 com sucesso! ')
                     ingested = True
                 except ParamValidationError as e: 

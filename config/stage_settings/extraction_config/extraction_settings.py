@@ -1,6 +1,6 @@
 from src.data_extraction.data_extraction import DataExtraction
 from typing import Any
-class ExtractiongOrchestration: 
+class ExtractionOrchestration: 
     def __init__(self, data_extraction:DataExtraction) -> None: 
         self.extraction = data_extraction 
     def orchestrate_extraction(self,implementations:dict[str, Any]) -> dict[str, Any]: 

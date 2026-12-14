@@ -53,5 +53,8 @@ generic_rules = {
         } , 
         
         'drop_duplicates': {'subset': False}
+    } , 
+    'NasaPower': { 
+        'columns_to_rename': {'T2M': 'Temperatura a 2 metros'}
     }
 }

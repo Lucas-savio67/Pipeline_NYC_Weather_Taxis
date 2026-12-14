@@ -20,7 +20,7 @@ def test_success_silver_ingestion():
     assert ingest.errors == {}
 
     assert kwargs["Bucket"] == "bucket_falso"
-    assert kwargs["Key"] == "silver/NasaPower/NasaPower.parquet"
+    assert kwargs["Key"] == "silver/parquets/NasaPower/NasaPower.parquet"
 def test_clienterror_ingestion(caplog): 
     client_mock = MagicMock()
     
