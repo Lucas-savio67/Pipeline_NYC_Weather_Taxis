@@ -54,10 +54,10 @@ taxis_trips_rules = {
         } ,
     } , 
     'bk_columns': { 
-        'data_hora_partida': { 
+        'data_hora_partida_bk': { 
             'required_column': 'tpep_pickup_datetime'
         } , 
-        'data_hora_termino': { 
+        'data_hora_termino_bk': { 
             'required_column': 'tpep_dropoff_datetime'
         }
     }

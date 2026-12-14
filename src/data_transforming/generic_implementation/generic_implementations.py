@@ -20,14 +20,13 @@ class GenericTransforming(TransformingInterface[dict[str, pd.DataFrame]]):
             logger.error("Erro, regras de transformaçõs genéricas não foram definidas! ")
             raise GenericTransformingErrors('Erro, regras de transformaçõs genéricas não foram definidas! ')
         logger.info(f"Iniciando o fluxo de transformações genéricas! ")
-        generic_info = TransformingInfo()
         for nome , df in data.items(): 
             transformed = False 
             logger.info(f"Iniciando as transformações genéricas de {nome}! ")
             df_rules = self.rules.get(nome, None)
             if not df_rules: 
                 logger.warning(f"Erro, regras de transformações genéricas não foram passadas para {nome}! ")
-
+                
             else:
                 df,rp_info, rp_errors = self.remove_duplicates(df, nome, df_rules)
                 df,fn_info, fn_errors = self.fill_null_values(df, nome, df_rules)

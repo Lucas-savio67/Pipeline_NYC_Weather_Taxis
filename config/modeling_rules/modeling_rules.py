@@ -11,7 +11,21 @@ modeling_rules = {
                     } , 
                 }
             }
-        } , 
+        } ,
+        'NasaPower': {
+            'dim_clima': {
+                'columns': [
+                    'data_hora',
+                    'Temperatura a 2 metros',
+                    'datahora_pk',
+                ],
+                'validation': {
+                    'required_columns': {
+                        'datahora_pk': 'all',
+                    },
+                },
+            }
+        }
     } , 
     'facts':{ 
         'yellow_taxis_trips' : { 
