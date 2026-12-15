@@ -6,6 +6,6 @@ class ExtractionOrchestration:
     def orchestrate_extraction(self,implementations:dict[str, Any]) -> dict[str, Any]: 
         extracted_data = {}
         for tipo, model in implementations.items(): 
-            extraction = self.extraction(model.implementation).extract_general_data(model.bucket_name, model.layer, model.prefix)
+            extraction = self.extraction(model.implementation).extract_general_data(model.info)
             extracted_data[tipo] = extraction 
         return extracted_data

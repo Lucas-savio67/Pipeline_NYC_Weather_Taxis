@@ -1,5 +1,6 @@
 from src.data_extraction.interfaces.extraction_interface import ExtractionInterface
 from config.return_contracts.extraction_contract import ExtractionInfo
+from config.interfaces_info.extraction_info.extraction_info import S3Extraction
 import logging 
 from mypy_boto3_s3 import S3Client
 from botocore.exceptions import ClientError 
@@ -12,21 +13,21 @@ class JSONExtractorErrors(Exception):
 class JsonExtractor(ExtractionInterface): 
     def __init__(self, s3_client:S3Client) -> None : 
         self.client = s3_client
-    def extract(self, bucket_name, layer, prefix) -> ExtractionInfo:
+    def extract(self, info:S3Extraction) -> ExtractionInfo:
         extracted_json = {}
         errors = {}
         extracted_data = {}
         logger.info("Iniciando a extração de arquivos JSON do S3... ")
         try :
             paginator = self.client.get_paginator('list_objects_v2')
-            pages = paginator.paginate(Bucket=bucket_name, Prefix=f'{layer}/{prefix}')
+            pages = paginator.paginate(Bucket=info.bucket_name, Prefix=f'{info.layer}/{info.prefix}')
             for page in pages: 
                 if 'Contents' in page:
                     for objeto in page['Contents']:
                         extracted = False
                         try :
                             caminho_s3 = objeto['Key']
-                            response = self.client.get_object(Bucket=bucket_name ,Key= caminho_s3)
+                            response = self.client.get_object(Bucket=info.bucket_name ,Key= caminho_s3)
                             json_content = json.loads(response['Body'].read().decode('utf-8'))
                             extracted_json[caminho_s3] = json_content
                             logger.info(f"O JSON referente a {caminho_s3} foi extraído com sucesso! ")

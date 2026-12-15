@@ -7,6 +7,7 @@ import pyarrow as pa
 import pytest
 from botocore.exceptions import ClientError
 
+from config.interfaces_info.extraction_info.extraction_info import S3Extraction
 from src.data_extraction.implementations.parquet_extractor import (
     ParquetExtractor,
     ParquetExtractorErrors,
@@ -30,7 +31,7 @@ def test_success_parquet_extraction(caplog):
 
     with caplog.at_level(logging.INFO):
         extraction = ParquetExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "parquets/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="parquets/")
         )
 
     pd.testing.assert_frame_equal(extraction.real_extracted_data[key], expected_df)
@@ -45,7 +46,7 @@ def test_no_content():
     ]
 
     extraction = ParquetExtractor(s3_client).extract(
-        "bucket_falso", "bronze", "parquets/"
+        S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="parquets/")
     )
 
     assert extraction.real_extracted_data == {}
@@ -61,7 +62,9 @@ def test_list_objects_client_error(caplog):
 
     with caplog.at_level(logging.WARNING):
         with pytest.raises(ParquetExtractorErrors):
-            ParquetExtractor(s3_client).extract("bucket_falso", "bronze", "parquets/")
+            ParquetExtractor(s3_client).extract(
+                S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="parquets/")
+            )
 
     assert "Erro ao listar os objetos" in caplog.text
 
@@ -79,7 +82,7 @@ def test_get_object_client_error(caplog):
 
     with caplog.at_level(logging.WARNING):
         extraction = ParquetExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "parquets/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="parquets/")
         )
 
     assert extraction.real_extracted_data == {}
@@ -97,7 +100,9 @@ def test_invalid_parquet():
     s3_client.get_object.return_value["Body"].read.return_value = b"invalid"
 
     with pytest.raises(pa.ArrowInvalid):
-        ParquetExtractor(s3_client).extract("bucket_falso", "bronze", "parquets/")
+        ParquetExtractor(s3_client).extract(
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="parquets/")
+        )
 
 
 def test_missing_body(caplog):
@@ -110,7 +115,7 @@ def test_missing_body(caplog):
 
     with caplog.at_level(logging.WARNING):
         extraction = ParquetExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "parquets/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="parquets/")
         )
 
     assert extraction.real_extracted_data == {}

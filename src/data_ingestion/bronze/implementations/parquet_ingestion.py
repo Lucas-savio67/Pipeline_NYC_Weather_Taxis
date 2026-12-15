@@ -2,6 +2,7 @@ from src.data_ingestion.interfaces.ingestion_interface import IngestionInterface
 from config.return_contracts.ingestion_contract import IngestionInfo
 from mypy_boto3_s3 import S3Client
 from botocore.exceptions import ClientError, BotoCoreError
+from config.interfaces_info.ingestion_info.ingestion_info import S3Ingestion
 import logging 
 logger = logging.getLogger(__name__)
 class ParquetIngestionErrors(Exception): 
@@ -9,15 +10,15 @@ class ParquetIngestionErrors(Exception):
 class ParquetIngestionS3(IngestionInterface): 
     def __init__(self, s3_client:S3Client) -> None: 
         self.client = s3_client 
-    def save(self, layer, data, bucket_name) -> IngestionInfo:
+    def save(self, info:S3Ingestion) -> IngestionInfo:
         errors = {}
         ingested_data = {}
-        if not data: 
+        if not info.data: 
             logger.error("Erro, nenhum parquet existente! ")
             raise ParquetIngestionErrors('Erro, nenhum parquet existente! ')
         logger.info("Iniciando o fluxo de ingestão de Parquets no S3! ")
         try :
-            for nome, files in data.items(): 
+            for nome, files in info.data.items(): 
                 ingested = False 
                 if not files: 
                     logger.warning(f"Erro, nenhuma parquet referente a {nome} existe! ")
@@ -25,9 +26,9 @@ class ParquetIngestionS3(IngestionInterface):
                 logger.info(f"Injetando parquets referentes a {nome}... ")
                 try :
                     for file in files: 
-                        file_name = f'{layer}/parquets/{nome}/{file}'
+                        file_name = f'{info.layer}/parquets/{nome}/{file}'
                         
-                        self.client.upload_file(file, bucket_name, file_name)
+                        self.client.upload_file(file, info.bucket_name, file_name)
                         ingested = True 
                 except OSError as e: 
                     logger.warning(f"Erro ao injetar o parquet {file} no S3: {str(e)}")

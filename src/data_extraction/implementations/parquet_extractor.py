@@ -1,5 +1,6 @@
 from src.data_extraction.interfaces.extraction_interface import ExtractionInterface
 from config.return_contracts.extraction_contract import ExtractionInfo
+from config.interfaces_info.extraction_info.extraction_info import S3Extraction
 import logging 
 logger = logging.getLogger(__name__)
 import io 
@@ -11,7 +12,7 @@ class ParquetExtractorErrors(Exception):
 class ParquetExtractor(ExtractionInterface): 
     def __init__(self, s3_client:S3Client) -> None: 
         self.client = s3_client 
-    def extract(self, bucket_name, layer, prefix) -> ExtractionInfo:
+    def extract(self, info:S3Extraction) -> ExtractionInfo:
         extracted_parquets = {}
         errors = {}
         extracted_data = {}
@@ -19,7 +20,7 @@ class ParquetExtractor(ExtractionInterface):
         try : 
             logger.info("Iniciando o fluxo de extração de parquets...")
             paginator = self.client.get_paginator('list_objects_v2')
-            pages = paginator.paginate(Bucket = bucket_name, Prefix=f'{layer}/{prefix}')
+            pages = paginator.paginate(Bucket = info.bucket_name, Prefix=f'{info.layer}/{info.prefix}')
             
             for page in pages: 
                 if 'Contents' in page: 
@@ -30,7 +31,7 @@ class ParquetExtractor(ExtractionInterface):
                             caminho_s3 = object['Key']
                             if not caminho_s3.endswith('.parquet'):
                                 continue
-                            response = self.client.get_object(Bucket=bucket_name, Key=caminho_s3)
+                            response = self.client.get_object(Bucket=info.bucket_name, Key=caminho_s3)
                             bytes_content = response['Body'].read()
                             
                             df = pd.read_parquet(io.BytesIO(bytes_content), engine='pyarrow')

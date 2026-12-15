@@ -2,6 +2,7 @@ from src.data_ingestion.bronze.implementations.api_s3_ingestion import APIS3Inge
 from src.data_reading.implementations.api_reading import APIReading 
 from src.data_reading.data_reading import DataReading 
 from src.data_ingestion.data_ingestion import DataIngestion 
+from config.interfaces_info.ingestion_info.ingestion_info import S3Ingestion
 from unittest.mock import patch, Mock, MagicMock 
 from moto import mock_aws
 import boto3
@@ -27,11 +28,13 @@ def test_success_integration(mock_get, caplog):
     ingestion = APIS3Ingestion(s3_client)
     general_ingestion = DataIngestion(ingestion)
     with caplog.at_level(logging.INFO):
-        general = general_ingestion.ingest_general_data('bronze', read , 'bucket_falso') 
+        general = general_ingestion.ingest_general_data(
+            S3Ingestion(layer="bronze", data=read, bucket_name="bucket_falso")
+        )
     response = s3_client.get_object(Bucket='bucket_falso', 
                                     Key='bronze/JSONs/NasaPower/NasaPower.json')
     injected_data = response["Body"].read()
     injected_data = json.loads(injected_data)
     assert injected_data == read['NasaPower']
     ingested_data = {'NasaPower': True}
-    assert f'Infomações de ingestão na camada bronze: \nDados injetados: {ingested_data} \nErros: {{}}' in caplog.text
+    assert f'Infomações de ingestão: \nDados injetados: {ingested_data} \nErros: {{}}' in caplog.text

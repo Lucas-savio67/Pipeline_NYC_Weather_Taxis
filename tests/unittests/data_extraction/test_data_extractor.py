@@ -1,5 +1,6 @@
 from src.data_extraction.data_extraction import DataExtraction
 from src.data_extraction.implementations.json_extractor import JsonExtractor, JSONExtractorErrors
+from config.interfaces_info.extraction_info.extraction_info import S3Extraction
 from unittest.mock import MagicMock
 import pytest 
 from botocore.exceptions import ClientError
@@ -20,7 +21,9 @@ def test_success_data_extraction(caplog):
     json_extraction = JsonExtractor(s3_client)
     extraction = DataExtraction(json_extraction)
     with caplog.at_level(logging.INFO):
-        extract = extraction.extract_general_data('bucket_falso' ,'bronze', 'JSONs/')
+        extract = extraction.extract_general_data(
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
+        )
     extracted_data = {'bronze/JSONs/NasaPower/NasaPower.json': True}
     assert f"Informações de extração: \nDados extraídos: {extracted_data} \nErros: {{}}"
     assert extract== {key:expected_json}
@@ -35,7 +38,7 @@ def test_critical_error(caplog):
     
     with caplog.at_level(logging.ERROR):
             extraction = DataExtraction(json_extractor).extract_general_data(
-                'bucket_falso', 'bronze', 'JSONs/'
+                S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
             )
 
     assert "Erro crítico, impossível extrair os dados: " in caplog.text
@@ -52,7 +55,9 @@ def test_no_critical_error(caplog):
     json_extractor = JsonExtractor(s3_client)
     
     with caplog.at_level(logging.INFO):
-        extraction =  DataExtraction(json_extractor).extract_general_data('bucket_falso', 'bronze', 'JSONs/')
+        extraction = DataExtraction(json_extractor).extract_general_data(
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
+        )
     extracted_data = {'bronze/JSONs/NasaPower/NasaPower.json': False}
     error = {'bronze/JSONs/NasaPower/NasaPower.json': {'error': 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'}}
     assert f"Informações de extração: \nDados extraídos: {extracted_data} \nErros: {error}" in caplog.text

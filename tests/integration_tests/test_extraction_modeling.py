@@ -13,6 +13,7 @@ from src.data_modeling.implementations.merge_tables import MergeModeling
 from src.data_modeling.implementations.specific_mergings.taxis_zones_merge import TaxisZonesMerge
 from pathlib import Path 
 from utils.modeling_schema_validator import modeling_schema_validation
+from config.interfaces_info.extraction_info.extraction_info import S3Extraction
 @pytest.fixture
 def df():
     return pd.DataFrame({
@@ -66,7 +67,13 @@ def test_success_extraction_modeling(df, monkeypatch):
     ) 
     parquet_extractor = ParquetExtractor(s3_client)
     extractor = DataExtraction(parquet_extractor) 
-    extracted_data = extractor.extract_general_data('bucket_falso' , 'silver' , 'yellow_taxis_trips/yellow_taxis_trips.parquet')
+    extracted_data = extractor.extract_general_data(
+        S3Extraction(
+            layer="silver",
+            bucket_name="bucket_falso",
+            prefix="yellow_taxis_trips/yellow_taxis_trips.parquet",
+        )
+    )
     name = list(extracted_data.keys())
     new_name = name_cleaner(name) 
     extracted_data = dict(zip(new_name , extracted_data.values()))

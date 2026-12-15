@@ -3,6 +3,7 @@ import boto3
 import pandas as pd
 from moto import mock_aws
 
+from config.interfaces_info.extraction_info.extraction_info import S3Extraction
 from src.data_extraction.data_extraction import DataExtraction
 from src.data_extraction.implementations.json_extractor import JsonExtractor
 from src.data_transforming.data_transforming import DataTransforming
@@ -34,7 +35,9 @@ def test_success_extraction_transforming():
 
     extraction = DataExtraction(JsonExtractor(s3_client))
 
-    dados_extraidos = extraction.extract_general_data(bucket, "bronze", "JSONs/")
+    dados_extraidos = extraction.extract_general_data(
+        S3Extraction(layer="bronze", bucket_name=bucket, prefix="JSONs/")
+    )
     
     regras = {
         "important_columns": ["data", "data_2", "data_index"],

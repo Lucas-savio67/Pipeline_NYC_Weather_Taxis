@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 from botocore.exceptions import BotoCoreError, ClientError, ParamValidationError
 
+from config.interfaces_info.ingestion_info.ingestion_info import S3Ingestion
 from src.data_ingestion.gold.implementation.dimension_facts_ingestion import (
     DimensionalIngestion,
     DimensionalIngestionErrors,
@@ -23,7 +24,9 @@ def test_success_gold_ingestion():
         },
     }
 
-    result = DimensionalIngestion(s3_client).save("gold", data, "bucket_falso")
+    result = DimensionalIngestion(s3_client).save(
+        S3Ingestion(layer="gold", data=data, bucket_name="bucket_falso")
+    )
 
     assert result.ingested_data == {"dim_zone": True, "fact_trip": True}
     assert result.errors == {}
@@ -43,7 +46,9 @@ def test_no_gold_data():
     ingestion = DimensionalIngestion(MagicMock())
 
     with pytest.raises(DimensionalIngestionErrors, match="nenhum dado foi modelado"):
-        ingestion.save("gold", {}, "bucket_falso")
+        ingestion.save(
+            S3Ingestion(layer="gold", data={}, bucket_name="bucket_falso")
+        )
 
 
 def test_client_error_gold_ingestion(caplog):
@@ -57,7 +62,9 @@ def test_client_error_gold_ingestion(caplog):
     with caplog.at_level(logging.WARNING), pytest.raises(
         DimensionalIngestionErrors, match="Erro de cliente"
     ):
-        DimensionalIngestion(s3_client).save("gold", data, "bucket_falso")
+        DimensionalIngestion(s3_client).save(
+            S3Ingestion(layer="gold", data=data, bucket_name="bucket_falso")
+        )
 
     assert "Erro de cliente" in caplog.text
 
@@ -70,7 +77,9 @@ def test_param_validation_error_gold_ingestion(caplog):
     data = {"dims": {"dim_zone": pd.DataFrame({"zone_id": [1]})}}
 
     with caplog.at_level(logging.WARNING):
-        result = DimensionalIngestion(s3_client).save("gold", data, "bucket_falso")
+        result = DimensionalIngestion(s3_client).save(
+            S3Ingestion(layer="gold", data=data, bucket_name="bucket_falso")
+        )
 
     assert "objeto dim_zone" in caplog.text
     assert result.ingested_data == {"dim_zone": False}
@@ -87,4 +96,6 @@ def test_botocore_error_gold_ingestion():
     data = {"facts": {"fact_trip": pd.DataFrame({"trip_id": [1]})}}
 
     with pytest.raises(DimensionalIngestionErrors, match="Erro botocore"):
-        DimensionalIngestion(s3_client).save("gold", data, "bucket_falso")
+        DimensionalIngestion(s3_client).save(
+            S3Ingestion(layer="gold", data=data, bucket_name="bucket_falso")
+        )

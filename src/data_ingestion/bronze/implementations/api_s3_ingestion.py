@@ -3,6 +3,7 @@ from config.return_contracts.ingestion_contract import IngestionInfo
 import json
 from mypy_boto3_s3 import S3Client
 from botocore.exceptions import ClientError, BotoCoreError
+from config.interfaces_info.ingestion_info.ingestion_info import S3Ingestion
 import logging
 logger = logging.getLogger(__name__)
 class APIIngestionErrors(Exception): 
@@ -10,20 +11,21 @@ class APIIngestionErrors(Exception):
 class APIS3Ingestion(IngestionInterface): 
     def __init__(self, s3_client:S3Client) -> None: 
         self.client = s3_client
-    def save(self, layer, data, bucket_name) -> IngestionInfo:
+    def save(self, info:S3Ingestion) -> IngestionInfo:
         errors = {}
         ingested_data = {}
-        if not data: 
+        
+        if not info.data: 
             logger.error("Erro, nenhuma API foi lida! ")
             raise  APIIngestionErrors("Erro, nenhuma API foi lida! ")
         logger.info("Começando o fluxo de ingestão de APIs no bucket S3...")
         try :
-            for nome, conteudo in data.items(): 
+            for nome, conteudo in info.data.items(): 
                 ingested = False
                 try :
-                    file= f'{layer}/JSONs/{nome}/{nome}.json'
+                    file= f'{info.layer}/JSONs/{nome}/{nome}.json'
                     self.client.put_object(
-                        Bucket=bucket_name , 
+                        Bucket=info.bucket_name , 
                         Key=file ,
                         Body=json.dumps(conteudo, ensure_ascii=False, indent=2)
                     ) 
