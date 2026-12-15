@@ -8,11 +8,11 @@ from typing import Any
 class DataIngestion: 
     def __init__(self, data_ingestion:IngestionInterface) -> None: 
         self.data_ingestion = data_ingestion 
-    def ingest_general_data(self, layer:str, data:dict[str,Any], bucket_name:str) -> str: 
+    def ingest_general_data(self, info:Any) -> str: 
         logger.info("Iniciando fluxo de ingestão dos dados...")
         try : 
-            ingestion = self.data_ingestion.save(layer, data, bucket_name)
-            logger.info(f"Infomações de ingestão na camada {layer}: \nDados injetados: {ingestion.ingested_data} \nErros: {ingestion.errors}")
+            ingestion = self.data_ingestion.save(info)
+            logger.info(f"Infomações de ingestão na camada {info.layer}: \nDados injetados: {ingestion.ingested_data} \nErros: {ingestion.errors}")
             return 'Ingestão dos dados no S3 finalizada!'
         except (ParquetIngestionErrors, APIIngestionErrors, DfParquetIngestionErrors) as e: 
             logger.warning(f"Erro crítico: {str(e)}")

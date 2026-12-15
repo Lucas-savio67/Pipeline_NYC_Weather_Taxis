@@ -8,7 +8,7 @@ class IngestionOrchestration:
     def orchestrate_ingestion(self, implementations:dict[str, Any]) -> str: 
         
         for model in implementations.values(): 
-            self.ingestion(model.implementation).ingest_general_data(model.layer,model.data, model.bucket_name)
+            self.ingestion(model.implementation).ingest_general_data(model.info)
         return 'Orquestração de ingestão dos dados finalizada com sucesso! '
         
     

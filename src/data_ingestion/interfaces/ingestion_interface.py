@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod 
 from config.return_contracts.ingestion_contract import IngestionInfo
+from typing import Any
 class IngestionInterface(ABC): 
     @abstractmethod
-    def save(self, layer:str, data:dict, bucket_name:str) -> IngestionInfo: 
+    def save(self, info:Any) -> IngestionInfo: 
         pass 

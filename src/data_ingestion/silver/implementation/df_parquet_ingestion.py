@@ -1,6 +1,7 @@
 from src.data_ingestion.interfaces.ingestion_interface import IngestionInterface
 from config.return_contracts.ingestion_contract import IngestionInfo
 from botocore.exceptions import ClientError, BotoCoreError, ParamValidationError
+from config.interfaces_info.ingestion_info.ingestion_info import S3Ingestion
 import pandas as pd
 from io import BytesIO
 from mypy_boto3_s3 import S3Client
@@ -11,15 +12,15 @@ class DfParquetIngestionErrors(Exception):
 class DfParquetIngestion(IngestionInterface): 
     def __init__(self, s3_client:S3Client) -> None: 
         self.client = s3_client
-    def save(self, layer:str, data:dict[str, pd.DataFrame], bucket_name:str) -> IngestionInfo:
-        if not data: 
+    def save(self, info:S3Ingestion) -> IngestionInfo:
+        if not info.data: 
             logger.error("Erro, nenhum dado foi transformado! ")
             raise DfParquetIngestionErrors("Erro, nenhum dado foi transformado! ")
         logger.info("Iniciando o fluxo de ingestão na camada silver do S3...")
         ingested_data = {}
         errors = {}
         try :
-            for nome, df in data.items(): 
+            for nome, df in info.data.items(): 
                 ingested = False
                 try :
                     
@@ -28,7 +29,7 @@ class DfParquetIngestion(IngestionInterface):
                     df.to_parquet(buffer)
                     buffer.seek(0)
                     logger.info(f'O DataFrame {nome} foi transformado em parquet com sucesso! ')
-                    self.client.put_object(Bucket=bucket_name, Body=buffer.getvalue(), Key=f'{layer}/parquets/{nome}/{nome}.parquet')
+                    self.client.put_object(Bucket=info.bucket_name, Body=buffer.getvalue(), Key=f'{info.layer}/parquets/{nome}/{nome}.parquet')
                     logger.info(f'O Parquet {nome} foi enviado a camada silver so S3 com sucesso! ')
                     ingested = True
                 except ParamValidationError as e: 
