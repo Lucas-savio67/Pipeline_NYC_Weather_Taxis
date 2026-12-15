@@ -1,4 +1,5 @@
 from src.data_ingestion.silver.implementation.df_parquet_ingestion import DfParquetIngestion, DfParquetIngestionErrors 
+from config.interfaces_info.ingestion_info.ingestion_info import S3Ingestion
 import pandas as pd
 from unittest.mock import MagicMock
 import logging 
@@ -14,7 +15,9 @@ def test_success_silver_ingestion():
         })
     }
     ingestion = DfParquetIngestion(client_mock)
-    ingest = ingestion.save('silver', fake_data, 'bucket_falso')
+    ingest = ingestion.save(
+        S3Ingestion(layer="silver", data=fake_data, bucket_name="bucket_falso")
+    )
     kwargs = client_mock.put_object.call_args.kwargs
     assert ingest.ingested_data == {'NasaPower': True}
     assert ingest.errors == {}
@@ -37,13 +40,17 @@ def test_clienterror_ingestion(caplog):
     
     data = {'NasaPower' :pd.DataFrame({'data': [1,2,3], 'status': 'success'})}
     with pytest.raises(DfParquetIngestionErrors): 
-        ingestion.save('bronze', data , 'bucket_falso')
+        ingestion.save(
+            S3Ingestion(layer="bronze", data=data, bucket_name="bucket_falso")
+        )
     
 def test_no_data(): 
     client_mock = MagicMock()
     ingestion = DfParquetIngestion(client_mock)
     with pytest.raises(DfParquetIngestionErrors): 
-        ingestion.save('silver', {}, 'bucket_falso')
+        ingestion.save(
+            S3Ingestion(layer="silver", data={}, bucket_name="bucket_falso")
+        )
 def test_paramvalidator_error(caplog ): 
     
     client_mock = MagicMock()
@@ -54,7 +61,9 @@ def test_paramvalidator_error(caplog ):
     data = {'NasaPower': pd.DataFrame({'data': [1, 2, 3], 'status': 'success'})}
 
     with caplog.at_level(logging.WARNING): 
-        ingest = ingestion.save('silver', data, 'bucket_falso')
+        ingest = ingestion.save(
+            S3Ingestion(layer="silver", data=data, bucket_name="bucket_falso")
+        )
 
     assert ingest.ingested_data == {'NasaPower': False}
     assert ingest.errors == {'NasaPower': {'error': 'Parameter validation failed:\nInvalid parameter value'}}
@@ -67,7 +76,9 @@ def test_botocoreerror():
     data = {'NasaPower': pd.DataFrame({'data': [1, 2, 3], 'status': 'success'})}
     
     with pytest.raises(DfParquetIngestionErrors): 
-        ingest = ingestion.save('silver', data, 'bucket_falso')
+        ingest = ingestion.save(
+            S3Ingestion(layer="silver", data=data, bucket_name="bucket_falso")
+        )
     
     
     

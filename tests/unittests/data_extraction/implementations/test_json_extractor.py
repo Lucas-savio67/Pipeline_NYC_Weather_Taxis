@@ -5,6 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 from botocore.exceptions import ClientError
 
+from config.interfaces_info.extraction_info.extraction_info import S3Extraction
 from src.data_extraction.implementations.json_extractor import (
     JSONExtractorErrors,
     JsonExtractor,
@@ -25,7 +26,7 @@ def test_success_json_extraction(caplog):
 
     with caplog.at_level(logging.INFO):
         extraction = JsonExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "JSONs/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
         )
 
     assert extraction.real_extracted_data == {key: expected_json}
@@ -42,7 +43,7 @@ def test_no_content(caplog):
 
     with caplog.at_level(logging.WARNING):
         extraction = JsonExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "JSONs/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
         )
 
     assert "objeto" in caplog.text
@@ -58,7 +59,9 @@ def test_list_objects_client_error(caplog):
 
     with caplog.at_level(logging.WARNING):
         with pytest.raises(JSONExtractorErrors):
-            JsonExtractor(s3_client).extract("bucket_falso", "bronze", "JSONs/")
+            JsonExtractor(s3_client).extract(
+                S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
+            )
 
     assert "Erro ao listar os objetos" in caplog.text
 
@@ -76,7 +79,7 @@ def test_get_object_client_error(caplog):
 
     with caplog.at_level(logging.WARNING):
         extraction = JsonExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "JSONs/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
         )
 
     assert extraction.real_extracted_data == {}
@@ -95,7 +98,7 @@ def test_invalid_json(caplog):
 
     with caplog.at_level(logging.WARNING):
         extraction = JsonExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "JSONs/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
         )
 
     assert extraction.errors == {'bronze/JSONs/NasaPower/NasaPower.json': {'error': 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)'}}
@@ -115,7 +118,7 @@ def test_invalid_utf8(caplog):
 
     with caplog.at_level(logging.WARNING):
         extraction = JsonExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "JSONs/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
         )
 
     assert extraction.real_extracted_data == {}
@@ -134,7 +137,7 @@ def test_missing_body(caplog):
 
     with caplog.at_level(logging.WARNING):
         extraction= JsonExtractor(s3_client).extract(
-            "bucket_falso", "bronze", "JSONs/"
+            S3Extraction(layer="bronze", bucket_name="bucket_falso", prefix="JSONs/")
         )
 
     assert extraction.real_extracted_data== {}

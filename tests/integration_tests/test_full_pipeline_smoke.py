@@ -48,7 +48,7 @@ from src.data_reading.implementations.api_reading import APIReading
 from src.data_transforming.data_transforming import DataTransforming
 from utils.modeling_schema_validator import modeling_schema_validation
 from utils.name_cleaner import name_cleaner
-
+from config.interfaces_info.ingestion_info.ingestion_info import S3Ingestion
 
 @mock_aws
 def test_full_pipeline_with_simulated_data(tmp_path, monkeypatch, caplog):
@@ -72,7 +72,7 @@ def test_full_pipeline_with_simulated_data(tmp_path, monkeypatch, caplog):
         )
 
         read_data = ReadingOrchestration(DataReading).orchestrate_reading(
-            {"NasaPower": APIReading({"NasaPower": {"url": "https://fake.invalid"}})}
+            {"APIs": APIReading({"NasaPower": {"url": "https://fake.invalid"}})}
         )
 
         taxi_data = pd.DataFrame(
@@ -128,15 +128,15 @@ def test_full_pipeline_with_simulated_data(tmp_path, monkeypatch, caplog):
             {
                 "APIs": IngestionModel(
                     APIS3Ingestion(s3_client),
-                    bucket,
-                    "bronze",
-                    read_data["NasaPower"],
+                    S3Ingestion(
+                        bucket_name=bucket,
+                        layer="bronze",
+                        data=read_data["APIs"],
+                    ),
                 ),
                 "Parquets": IngestionModel(
                     ParquetIngestionS3(s3_client),
-                    bucket,
-                    "bronze",
-                    {"yellow_taxis_trips": [str(taxi_file)]},
+                    S3Ingestion(bucket_name=bucket, layer='bronze' , data={"yellow_taxis_trips": [str(taxi_file)]})
                 ),
             }
         )

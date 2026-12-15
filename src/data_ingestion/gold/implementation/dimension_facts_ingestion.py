@@ -22,7 +22,7 @@ class DimensionalIngestion(IngestionInterface):
         try :
             for tipo, data_info in info.data.items(): 
                 logger.info(f'Injetando DataFrames do tipo {tipo}...')
-                for nome, df in info.data.items():
+                for nome, df in data_info.items():
                     ingested = False
                     try :
                         logger.info(f"Injentando o DataFrame {nome} no bucket S3! ")
