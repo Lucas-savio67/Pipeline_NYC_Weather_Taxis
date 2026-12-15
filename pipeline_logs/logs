@@ -1,38 +1,44 @@
-2026-12-15 12:51:57,129 - INFO - Iniciando a leitura dos dados! 
-2026-12-15 12:51:57,130 - INFO - Iniciando o fluxo de leitura de APIs! 
-2026-12-15 12:51:57,130 - INFO - Lendo a API NasaPower...
-2026-12-15 12:51:59,766 - INFO - A API NasaPower foi lida com sucesso! 
-2026-12-15 12:51:59,766 - INFO - Finalizando o fluxo de leitura de APIs! 
-2026-12-15 12:51:59,767 - INFO - Informações de leitura: 
+2026-12-15 13:02:59,629 - INFO - Iniciando a leitura dos dados! 
+2026-12-15 13:02:59,629 - INFO - Iniciando o fluxo de leitura de APIs! 
+2026-12-15 13:02:59,629 - INFO - Lendo a API NasaPower...
+2026-12-15 13:03:01,415 - INFO - A API NasaPower foi lida com sucesso! 
+2026-12-15 13:03:01,415 - INFO - Finalizando o fluxo de leitura de APIs! 
+2026-12-15 13:03:01,416 - INFO - Informações de leitura: 
 'Dados lidos: {'NasaPower': True} 
 Erros: {}
-2026-12-15 12:51:59,768 - INFO - Iniciando fluxo de ingestão dos dados...
-2026-12-15 12:51:59,768 - INFO - Começando o fluxo de ingestão de APIs no bucket S3...
-2026-12-15 12:52:01,150 - INFO - Fluxo de ingestão de APIs (JSONs) terminando...
-2026-12-15 12:52:01,151 - INFO - Infomações de ingestão na camada bronze: 
-Dados injetados: {'NasaPower': True} 
-Erros: {}
-2026-12-15 12:52:01,151 - INFO - Iniciando fluxo de ingestão dos dados...
-2026-12-15 12:52:01,151 - INFO - Iniciando o fluxo de ingestão de Parquets no S3! 
-2026-12-15 12:52:01,151 - INFO - Injetando parquets referentes a yellow_taxis_trips... 
-2026-12-15 12:54:16,620 - INFO - Finalizando o fluxo de ingestão de parquets...
-2026-12-15 12:54:16,620 - INFO - Infomações de ingestão na camada bronze: 
-Dados injetados: {'yellow_taxis_trips': True} 
-Erros: {}
-2026-12-15 12:54:16,620 - INFO - Iniciando o fluxo de extração dos dados...
-2026-12-15 12:54:16,620 - INFO - Iniciando a extração de arquivos JSON do S3... 
-2026-12-15 12:54:17,469 - INFO - O JSON referente a bronze/JSONs/NasaPower/NasaPower.json foi extraído com sucesso! 
-2026-12-15 12:54:17,469 - INFO - Finalizando o fluxo de extração de JSONs...
-2026-12-15 12:54:17,469 - INFO - Informações de extração: 
+2026-12-15 13:03:01,416 - INFO - Iniciando o fluxo de extração dos dados...
+2026-12-15 13:03:01,416 - INFO - Iniciando a extração de arquivos JSON do S3... 
+2026-12-15 13:03:02,715 - INFO - O JSON referente a bronze/JSONs/NasaPower/NasaPower.json foi extraído com sucesso! 
+2026-12-15 13:03:02,716 - INFO - Finalizando o fluxo de extração de JSONs...
+2026-12-15 13:03:02,716 - INFO - Informações de extração: 
 Dados extraídos: {'bronze/JSONs/NasaPower/NasaPower.json': True} 
 Erros: {}
-2026-12-15 12:54:17,469 - INFO - Iniciando o fluxo de extração dos dados...
-2026-12-15 12:54:17,469 - INFO - Iniciando o fluxo de extração de parquets...
-2026-12-15 12:54:22,003 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-01.parquet foi extraído e transformado em DataFrame com sucesso! 
-2026-12-15 12:54:25,252 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-02.parquet foi extraído e transformado em DataFrame com sucesso! 
-2026-12-15 12:54:29,086 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-03.parquet foi extraído e transformado em DataFrame com sucesso! 
-2026-12-15 12:54:32,653 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-04.parquet foi extraído e transformado em DataFrame com sucesso! 
-2026-12-15 12:54:36,704 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-05.parquet foi extraído e transformado em DataFrame com sucesso! 
-2026-12-15 12:54:40,418 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-06.parquet foi extraído e transformado em DataFrame com sucesso! 
-2026-12-15 12:54:43,876 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-07.parquet foi extraído e transformado em DataFrame com sucesso! 
-2026-12-15 12:54:47,249 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-08.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:02,716 - INFO - Iniciando o fluxo de extração dos dados...
+2026-12-15 13:03:02,716 - INFO - Iniciando o fluxo de extração de parquets...
+2026-12-15 13:03:07,063 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-01.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:10,261 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-02.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:13,924 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-03.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:17,638 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-04.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:21,490 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-05.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:24,980 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-06.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:28,544 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-07.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:31,755 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-08.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:35,708 - INFO - O parquet bronze/parquets/yellow_taxis_trips/data\parquets\yellow_taxis_trips_NYC\yellow_tripdata_2026-09.parquet foi extraído e transformado em DataFrame com sucesso! 
+2026-12-15 13:03:35,708 - INFO - Finalizando o fluxo de extração de arquivos Parquet...
+2026-12-15 13:03:35,713 - INFO - Informações de extração: 
+Dados extraídos: {'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-01.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-02.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-03.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-04.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-05.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-06.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-07.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-08.parquet': True, 'bronze/parquets/yellow_taxis_trips/data\\parquets\\yellow_taxis_trips_NYC\\yellow_tripdata_2026-09.parquet': True} 
+Erros: {}
+2026-12-15 13:03:35,713 - INFO - Iniciando o fluxo de transformação do parquet taxis_trips! 
+2026-12-15 13:03:35,713 - INFO - Inciando o fluxo de concatenação de DFs referentes a taxis_trips_nyc...
+2026-12-15 13:03:37,366 - INFO - Iniciando o fluxo de criação de colunas para taxis_trips...
+2026-12-15 13:03:47,374 - INFO - A coluna VendorName foi criada, valores: <ArrowStringArray>
+[               'Curb Mobility, LLC', 'Creative Mobile Technologies, LLC',
+                             'Helix',             'Myle Technologies Inc']
+Length: 4, dtype: str
+2026-12-15 13:03:57,514 - INFO - A coluna PaymentTypeName foi criada, valores: <ArrowStringArray>
+['Credit card', 'Cash', 'Dispute', 'No charge', 'Flex Fare trip', 'Unknown']
+Length: 6, dtype: str
+2026-12-15 13:04:12,918 - INFO - A coluna RatecodeName foi criada, valores: <ArrowStringArray>
+[nan]
+Length: 1, dtype: str
+2026-12-15 13:04:12,918 - INFO - Iniciando o fluxo de criação de BKs de data...

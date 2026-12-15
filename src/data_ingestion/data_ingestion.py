@@ -12,7 +12,7 @@ class DataIngestion:
         logger.info("Iniciando fluxo de ingestão dos dados...")
         try : 
             ingestion = self.data_ingestion.save(info)
-            logger.info(f"Infomações de ingestão na camada {info.layer}: \nDados injetados: {ingestion.ingested_data} \nErros: {ingestion.errors}")
+            logger.info(f"Infomações de ingestão: \nDados injetados: {ingestion.ingested_data} \nErros: {ingestion.errors}")
             return 'Ingestão dos dados no S3 finalizada!'
         except (ParquetIngestionErrors, APIIngestionErrors, DfParquetIngestionErrors) as e: 
             logger.warning(f"Erro crítico: {str(e)}")
